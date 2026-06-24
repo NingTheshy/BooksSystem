@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>购物车 - 电子书城</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <div class="header">
+        <div class="header-content">
+            <a th:href="@{/book/list}" class="logo">
+                <span class="logo-icon">&#x1F4DA;</span>
+                <span>电子</span>书城
+            </a>
+            <div class="nav-links">
+                <span class="username" th:text="${#authentication.name}">用户名</span>
+                <a th:href="@{/book/list}">图书列表</a>
+                <a th:href="@{/order/list}">我的订单</a>
+                <form th:action="@{/user/logout}" method="post" style="display: inline;">
+                    <button type="submit" class="logout-link">退出</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <h1 class="page-title">我的购物车</h1>
+        <p class="page-subtitle">确认商品信息后提交订单</p>
+
+        <div th:if="${error}" class="alert alert-error">
+            <span>&#x26A0;</span>
+            <span th:text="${error}"></span>
+        </div>
+
+        <div th:if="${cart == null || cart.isEmpty()}" class="cart-empty">
+            <div class="empty-icon">&#x1F6D2;</div>
+            <p>购物车是空的，快去挑选好书吧</p>
+            <a th:href="@{/book/list}" class="btn btn-primary">去逛逛</a>
+        </div>
+
+        <div th:if="${cart != null && !cart.isEmpty()}">
+            <table class="cart-table">
+                <thead>
+                    <tr>
+                        <th>图书</th>
+                        <th>单价</th>
+                        <th>数量</th>
+                        <th>小计</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="entry : ${cart}">
+                        <td>
+                            <div class="cart-book-info">
+                                <img th:src="@{${entry.value.images}}" alt="封面" class="cart-book-cover">
+                                <span th:text="${entry.value.bookName}">书名</span>
+                            </div>
+                        </td>
+                        <td>¥<span th:text="${entry.value.price}">0.00</span></td>
+                        <td>
+                            <form th:action="@{/cart/update}" method="post" style="display: inline;">
+                                <input type="hidden" name="bid" th:value="${entry.key}">
+                                <input type="number" name="count" th:value="${entry.value.count}"
+                                       min="0" th:max="${entry.value.stock}" class="cart-count-input"
+                                       onchange="this.form.submit()">
+                            </form>
+                        </td>
+                        <td>¥<span th:text="${#numbers.formatDecimal(entry.value.totalPrice, 0, 2)}">0.00</span></td>
+                        <td>
+                            <a th:href="@{/cart/delete(bid=${entry.key})}"
+                               class="btn-delete"
+                               onclick="return confirm('确定要删除该商品吗？')">删除</a>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="cart-summary">
+                <span class="cart-total-label">合计：</span>
+                <span class="cart-total-price">¥<span th:text="${totalPrice}">0.00</span></span>
+            </div>
+
+            <div class="cart-actions">
+                <a th:href="@{/book/list}" class="btn btn-secondary">继续购物</a>
+                <form th:action="@{/cart/submit}" method="post" style="display: inline;">
+                    <button type="submit" class="btn btn-primary" onclick="return confirm('确定要提交订单吗？')">提交订单</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

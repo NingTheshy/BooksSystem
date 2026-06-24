@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:insert="~{admin/fragments :: head(~{::title})}">
+    <title>角色管理 - 后台管理系统</title>
+</head>
+<body>
+    <div th:insert="~{admin/fragments :: header}"></div>
+    <div th:insert="~{admin/fragments :: sidebar('/admin/role/list')}"></div>
+
+    <div class="admin-main">
+        <div class="breadcrumb">
+            <a th:href="@{/admin/index}">首页</a>
+            <span>/</span>
+            <span>角色管理</span>
+        </div>
+
+        <div class="content-card">
+            <div class="page-header">
+                <h2>角色列表</h2>
+                <a th:href="@{/admin/role/add}" class="btn btn-primary">+ 新增角色</a>
+            </div>
+
+            <div th:if="${message}" class="alert alert-success" th:text="${message}"></div>
+            <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>角色名称</th>
+                        <th>角色描述</th>
+                        <th>权限</th>
+                        <th>用户数</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="entry : ${roleList}">
+                        <td th:text="${entry.role.roleId}">1</td>
+                        <td>
+                            <span class="tag tag-blue" th:text="${entry.role.roleName}">角色名</span>
+                        </td>
+                        <td th:text="${entry.role.roleDesc}">描述</td>
+                        <td>
+                            <span class="tag tag-green" th:each="perm : ${entry.permissions}" th:text="${perm}">权限</span>
+                            <span th:if="${#lists.isEmpty(entry.permissions)}" style="color: #ccc;">无权限</span>
+                        </td>
+                        <td th:text="${entry.userCount}">0</td>
+                        <td>
+                            <div class="btn-group">
+                                <a th:href="@{/admin/role/edit/{roleId}(roleId=${entry.role.roleId})}" class="btn btn-primary btn-sm">编辑</a>
+                                <a th:href="@{/admin/role/delete/{roleId}(roleId=${entry.role.roleId})}" class="btn btn-danger btn-sm" onclick="return confirm('确定要删除该角色吗？关联的用户角色也将被移除。')">删除</a>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(roleList)}">
+                        <td colspan="6" style="text-align: center; padding: 40px; color: #999;">暂无角色数据</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+</html>

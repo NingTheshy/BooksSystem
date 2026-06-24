@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:insert="~{admin/fragments :: head(~{::title})}">
+    <title>系统首页 - 后台管理系统</title>
+</head>
+<body>
+    <div th:insert="~{admin/fragments :: header}"></div>
+    <div th:insert="~{admin/fragments :: sidebar('/admin/index')}"></div>
+
+    <div class="admin-main">
+        <div class="breadcrumb">
+            <a th:href="@{/admin/index}">首页</a>
+            <span>/</span>
+            <span>系统首页</span>
+        </div>
+
+        <div class="stat-cards">
+            <div class="stat-card">
+                <div class="stat-icon">&#x1F465;</div>
+                <div class="stat-info">
+                    <h3 th:text="${userCount}">0</h3>
+                    <p>用户总数</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">&#x1F4DA;</div>
+                <div class="stat-info">
+                    <h3 th:text="${bookCount}">0</h3>
+                    <p>图书总数</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">&#x1F4CB;</div>
+                <div class="stat-info">
+                    <h3 th:text="${orderCount}">0</h3>
+                    <p>订单总数</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">&#x1F512;</div>
+                <div class="stat-info">
+                    <h3 th:text="${roleCount}">0</h3>
+                    <p>角色总数</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="content-card">
+            <div class="page-header">
+                <h2>欢迎使用图书管理系统</h2>
+            </div>
+            <div style="padding: 40px 0; text-align: center; color: #666;">
+                <p style="font-size: 16px; margin-bottom: 12px;">欢迎回来，<strong th:text="${#authentication.name}">管理员</strong></p>
+                <p style="font-size: 14px; color: #999;">请使用左侧菜单进行系统管理操作</p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:insert="~{admin/fragments :: head(~{::title})}">
+    <title th:text="${user != null} ? '编辑用户' : '新增用户'">用户表单</title>
+</head>
+<body>
+    <div th:insert="~{admin/fragments :: header}"></div>
+    <div th:insert="~{admin/fragments :: sidebar('/admin/user/list')}"></div>
+
+    <div class="admin-main">
+        <div class="breadcrumb">
+            <a th:href="@{/admin/index}">首页</a>
+            <span>/</span>
+            <a th:href="@{/admin/user/list}">用户管理</a>
+            <span>/</span>
+            <span th:text="${user != null} ? '编辑用户' : '新增用户'">用户表单</span>
+        </div>
+
+        <div class="content-card">
+            <div class="page-header">
+                <h2 th:text="${user != null} ? '编辑用户' : '新增用户'">用户表单</h2>
+            </div>
+
+            <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+
+            <form class="admin-form" th:action="${user != null} ? @{/admin/user/edit} : @{/admin/user/add}" method="post">
+                <div class="form-group">
+                    <label>用户名</label>
+                    <div class="form-control-wrap">
+                        <input type="text" name="username" class="form-control"
+                               th:value="${user != null ? user.userName : ''}"
+                               th:readonly="${user != null}"
+                               placeholder="请输入用户名" required>
+                        <span class="form-hint" th:if="${user == null}">用户名创建后不可修改</span>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>密码</label>
+                    <div class="form-control-wrap">
+                        <input type="password" name="password" class="form-control"
+                               placeholder="请输入密码" required
+                               th:if="${user == null}">
+                        <input type="password" name="password" class="form-control"
+                               placeholder="留空则不修改密码"
+                               th:if="${user != null}">
+                        <span class="form-hint" th:if="${user != null}">留空则不修改密码</span>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>邮箱</label>
+                    <div class="form-control-wrap">
+                        <input type="email" name="email" class="form-control"
+                               th:value="${user != null ? user.email : ''}"
+                               placeholder="请输入邮箱" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>角色</label>
+                    <div class="form-control-wrap">
+                        <div class="checkbox-group" th:if="${roles != null && !roles.isEmpty()}">
+                            <label th:each="role : ${roles}">
+                                <input type="checkbox" name="roleIds" th:value="${role.roleId}"
+                                       th:checked="${userRoles != null && userRoles.contains(role.roleName)}">
+                                <span th:text="${role.roleName + ' - ' + role.roleDesc}">角色</span>
+                            </label>
+                        </div>
+                        <div th:if="${roles == null || roles.isEmpty()}" style="color: #999; padding: 8px 0;">
+                            暂无可用角色
+                        </div>
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">保存</button>
+                    <a th:href="@{/admin/user/list}" class="btn btn-default">返回</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

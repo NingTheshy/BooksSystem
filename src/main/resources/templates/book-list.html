@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>图书列表 - 电子书城</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <div class="header">
+        <div class="header-content">
+            <h1>电子书城</h1>
+            <div class="nav-links">
+                <span>欢迎，<strong th:text="${#authentication.name}">用户名</strong></span>
+                <a th:href="@{/cart/list}">购物车</a>
+                <a th:href="@{/order/list}">我的订单</a>
+                <form th:action="@{/user/logout}" method="post" style="display: inline;">
+                    <button type="submit" class="logout-btn">退出</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="container book-list-container">
+        <h2 class="page-title">图书列表</h2>
+
+        <div class="book-grid">
+            <div class="book-item" th:each="book : ${page.records}">
+                <div class="book-cover">
+                    <img th:src="@{${book.images}}" th:alt="${book.bookName}" width="150">
+                </div>
+                <div class="book-info">
+                    <h3 class="book-name" th:text="${book.bookName}">书名</h3>
+                    <p class="book-price">价格：<span>¥</span><span th:text="${book.bPrice}">0.00</span></p>
+                    <p class="book-stock">库存：<span th:text="${book.stock}">0</span> 本</p>
+                    <a class="btn btn-primary btn-add-cart"
+                       th:href="@{/cart/add(bid=${book.bid}, count=1)}">加入购物车</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- 分页导航 -->
+        <div class="pagination" th:if="${page.pages > 1}">
+            <span class="page-info">
+                共 <strong th:text="${page.total}">0</strong> 本图书，
+                第 <strong th:text="${page.current}">1</strong>/<strong th:text="${page.pages}">1</strong> 页
+            </span>
+            <div class="page-links">
+                <a th:if="${page.current > 1}"
+                   th:href="@{/book/list(pageNum=${page.current - 1})}" class="page-btn">上一页</a>
+                <span th:if="${page.current <= 1}" class="page-btn disabled">上一页</span>
+
+                <a th:if="${page.current < page.pages}"
+                   th:href="@{/book/list(pageNum=${page.current + 1})}" class="page-btn">下一页</a>
+                <span th:if="${page.current >= page.pages}" class="page-btn disabled">下一页</span>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
+</body>
+</html>

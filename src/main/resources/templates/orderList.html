@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的订单 - 电子书城</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <div class="header">
+        <div class="header-content">
+            <a th:href="@{/book/list}" class="logo">
+                <span class="logo-icon">&#x1F4DA;</span>
+                <span>电子</span>书城
+            </a>
+            <div class="nav-links">
+                <span class="username" th:text="${#authentication.name}">用户名</span>
+                <a th:href="@{/book/list}">图书列表</a>
+                <a th:href="@{/cart/view}">购物车</a>
+                <form th:action="@{/user/logout}" method="post" style="display: inline;">
+                    <button type="submit" class="logout-link">退出</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div th:if="${message}" class="alert alert-success">
+            <span>&#x2705;</span>
+            <span th:text="${message}"></span>
+        </div>
+
+        <h1 class="page-title">我的订单</h1>
+        <p class="page-subtitle">查看您的订单记录</p>
+
+        <div th:if="${#lists.isEmpty(orderList)}" class="order-empty">
+            <div class="empty-icon">&#x1F4CB;</div>
+            <p>暂无订单记录</p>
+            <a th:href="@{/book/list}" class="btn btn-primary">去逛逛</a>
+        </div>
+
+        <div th:each="orderEntry : ${orderList}">
+            <div class="order-card">
+                <div class="order-header">
+                    <span>订单编号：<strong th:text="${orderEntry.order.oid}"></strong></span>
+                    <span th:if="${!#lists.isEmpty(orderEntry.items)}">
+                        下单时间：<strong th:text="${orderEntry.items[0].createDate}"></strong>
+                    </span>
+                </div>
+
+                <table class="order-table">
+                    <thead>
+                        <tr>
+                            <th>图书名称</th>
+                            <th>单价</th>
+                            <th>数量</th>
+                            <th>小计</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="item : ${orderEntry.items}">
+                            <td th:text="${item.bookName}">图书名称</td>
+                            <td>¥<span th:text="${item.price}">0.00</span></td>
+                            <td th:text="${item.count}">1</td>
+                            <td>¥<span th:text="${item.totalPrice}">0.00</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="order-total">
+                    订单总额：¥<span th:text="${orderEntry.orderTotal}">0.00</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:insert="~{admin/fragments :: head(~{::title})}">
+    <title>用户管理 - 后台管理系统</title>
+</head>
+<body>
+    <div th:insert="~{admin/fragments :: header}"></div>
+    <div th:insert="~{admin/fragments :: sidebar('/admin/user/list')}"></div>
+
+    <div class="admin-main">
+        <div class="breadcrumb">
+            <a th:href="@{/admin/index}">首页</a>
+            <span>/</span>
+            <span>用户管理</span>
+        </div>
+
+        <div class="content-card">
+            <div class="page-header">
+                <h2>用户列表</h2>
+                <a th:href="@{/admin/user/add}" class="btn btn-primary">+ 新增用户</a>
+            </div>
+
+            <div th:if="${message}" class="alert alert-success" th:text="${message}"></div>
+            <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+
+            <form class="search-form" th:action="@{/admin/user/list}" method="get">
+                <input type="text" name="keyword" class="form-input" th:value="${keyword}" placeholder="用户名 / 邮箱">
+                <button type="submit" class="btn btn-primary">搜索</button>
+                <a th:href="@{/admin/user/list}" class="btn btn-default">重置</a>
+            </form>
+
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>用户名</th>
+                        <th>邮箱</th>
+                        <th>角色</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="entry : ${userList}">
+                        <td th:text="${entry.user.userName}">用户名</td>
+                        <td th:text="${entry.user.email}">邮箱</td>
+                        <td>
+                            <span class="tag tag-blue" th:each="role : ${entry.roles}" th:text="${role}">角色</span>
+                            <span th:if="${#lists.isEmpty(entry.roles)}" style="color: #ccc;">无角色</span>
+                        </td>
+                        <td>
+                            <div class="btn-group">
+                                <a th:href="@{/admin/user/edit/{username}(username=${entry.user.userName})}" class="btn btn-primary btn-sm">编辑</a>
+                                <a th:href="@{/admin/user/delete/{username}(username=${entry.user.userName})}" class="btn btn-danger btn-sm" onclick="return confirm('确定要删除该用户吗？')">删除</a>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(userList)}">
+                        <td colspan="4" style="text-align: center; padding: 40px; color: #999;">暂无用户数据</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="pagination-bar" th:if="${page.pages > 1}">
+                <div class="page-info">
+                    共 <strong th:text="${page.total}">0</strong> 条记录，第 <strong th:text="${page.current}">1</strong> / <strong th:text="${page.pages}">1</strong> 页
+                </div>
+                <div class="page-links">
+                    <a th:href="@{/admin/user/list(pageNum=${page.current - 1}, keyword=${keyword})}"
+                       th:classappend="${!page.hasPrevious()} ? 'disabled'" class="page-link">上一页</a>
+                    <a th:href="@{/admin/user/list(pageNum=${page.current + 1}, keyword=${keyword})}"
+                       th:classappend="${!page.hasNext()} ? 'disabled'" class="page-link">下一页</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

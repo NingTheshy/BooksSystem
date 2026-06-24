@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>图书列表 - 电子书城</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <div class="header">
+        <div class="header-content">
+            <a th:href="@{/book/list}" class="logo">
+                <span class="logo-icon">&#x1F4DA;</span>
+                <span>电子</span>书城
+            </a>
+            <div class="nav-links">
+                <span class="username" th:text="${#authentication.name}">用户名</span>
+                <a th:href="@{/cart/view}">&#x1F6D2; 购物车</a>
+                <a th:href="@{/order/list}">&#x1F4CB; 我的订单</a>
+                <a th:href="@{/user/logout}" class="logout-link">退出</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div th:if="${message}" class="alert alert-success">
+            <span>&#x2705;</span>
+            <span th:text="${message}"></span>
+        </div>
+        <div th:if="${error}" class="alert alert-error">
+            <span>&#x26A0;</span>
+            <span th:text="${error}"></span>
+        </div>
+
+        <h1 class="page-title">图书列表</h1>
+        <p class="page-subtitle">发现您喜爱的图书，开启阅读之旅</p>
+
+        <div class="book-grid">
+            <div class="book-card" th:each="book : ${page.records}">
+                <div class="book-cover-wrap">
+                    <img th:src="@{${book.images}}" alt="封面">
+                </div>
+                <div class="book-info">
+                    <h3 class="book-name" th:text="${book.bookName}">书名</h3>
+                    <p class="book-price">
+                        <span class="unit">¥</span><span th:text="${book.bPrice}">0.00</span>
+                    </p>
+                    <p class="book-stock">
+                        库存：<span th:classappend="${book.stock <= 5} ? 'low-stock'" th:text="${book.stock}">0</span> 件
+                    </p>
+                    <a th:href="@{/cart/add(bid=${book.bid}, count=1)}" class="btn btn-primary btn-add-cart">
+                        &#x1F6D2; 加入购物车
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div th:if="${page.records == null || #lists.isEmpty(page.records)}" class="cart-empty">
+            <div class="empty-icon">&#x1F4DA;</div>
+            <p>暂无图书上架</p>
+        </div>
+
+        <div class="pagination" th:if="${page.pages > 1}">
+            <div class="page-info">
+                共 <strong th:text="${page.total}">0</strong> 条，第 <strong th:text="${page.current}">1</strong> / <strong th:text="${page.pages}">1</strong> 页
+            </div>
+            <div class="page-links">
+                <a th:if="${page.hasPrevious()}"
+                   th:href="@{/book/list(pageNum=${page.current - 1})}"
+                   class="page-link">上一页</a>
+                <a th:if="${page.hasNext()}"
+                   th:href="@{/book/list(pageNum=${page.current + 1})}"
+                   class="page-link">下一页</a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
