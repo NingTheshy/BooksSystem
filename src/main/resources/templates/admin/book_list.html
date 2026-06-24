@@ -44,7 +44,7 @@
                     <tr th:each="book : ${page.records}">
                         <td th:text="${book.bid}">1</td>
                         <td>
-                            <img th:src="@{${book.images}}" alt="封面" style="width: 50px; height: 65px; object-fit: cover; border-radius: 3px;">
+                            <img th:src="@{${book.images}}" alt="封面" class="cover-thumb">
                         </td>
                         <td th:text="${book.bookName}">书名</td>
                         <td>¥<span th:text="${book.bPrice}">0.00</span></td>
@@ -57,7 +57,7 @@
                         </td>
                     </tr>
                     <tr th:if="${page.records == null || #lists.isEmpty(page.records)}">
-                        <td colspan="6" style="text-align: center; padding: 40px; color: #999;">暂无图书数据</td>
+                        <td colspan="6" class="empty-cell">暂无图书数据</td>
                     </tr>
                 </tbody>
             </table>

@@ -43,7 +43,7 @@
                         <td th:text="${entry.role.roleDesc}">描述</td>
                         <td>
                             <span class="tag tag-green" th:each="perm : ${entry.permissions}" th:text="${perm}">权限</span>
-                            <span th:if="${#lists.isEmpty(entry.permissions)}" style="color: #ccc;">无权限</span>
+                            <span th:if="${#lists.isEmpty(entry.permissions)}" class="muted-text">无权限</span>
                         </td>
                         <td th:text="${entry.userCount}">0</td>
                         <td>
@@ -54,7 +54,7 @@
                         </td>
                     </tr>
                     <tr th:if="${#lists.isEmpty(roleList)}">
-                        <td colspan="6" style="text-align: center; padding: 40px; color: #999;">暂无角色数据</td>
+                        <td colspan="6" class="empty-cell">暂无角色数据</td>
                     </tr>
                 </tbody>
             </table>

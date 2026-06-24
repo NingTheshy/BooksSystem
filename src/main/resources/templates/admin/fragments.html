@@ -55,6 +55,12 @@
                 <span>订单管理</span>
             </a>
         </li>
+        <li class="menu-group">
+            <a th:href="@{/admin/role/list}" class="menu-item" th:classappend="${#strings.startsWith(currentPath, '/admin/role')} ? 'active'">
+                <span class="menu-icon">&#x25A0;</span>
+                <span>角色管理</span>
+            </a>
+        </li>
     </ul>
 </div>
 </html>

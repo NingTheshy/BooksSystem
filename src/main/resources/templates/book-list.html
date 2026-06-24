@@ -33,7 +33,7 @@
                     <h3 class="book-name" th:text="${book.bookName}">书名</h3>
                     <p class="book-price">价格：<span>¥</span><span th:text="${book.bPrice}">0.00</span></p>
                     <p class="book-stock">库存：<span th:text="${book.stock}">0</span> 本</p>
-                    <a class="btn btn-primary btn-add-cart"
+                    <a class="btn btn-primary btn-add-cart js-add-cart"
                        th:href="@{/cart/add(bid=${book.bid}, count=1)}">加入购物车</a>
                 </div>
             </div>
@@ -58,5 +58,66 @@
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
+    <script>
+        (function() {
+            function getToastRoot() {
+                var root = document.querySelector('.toast-root');
+                if (root) return root;
+                root = document.createElement('div');
+                root.className = 'toast-root';
+                document.body.appendChild(root);
+                return root;
+            }
+
+            function showToast(message, type) {
+                var root = getToastRoot();
+                var toast = document.createElement('div');
+                toast.className = 'toast' + (type ? ' ' + type : '');
+                toast.textContent = message;
+                root.appendChild(toast);
+
+                requestAnimationFrame(function() {
+                    toast.classList.add('show');
+                });
+
+                setTimeout(function() {
+                    toast.classList.remove('show');
+                    setTimeout(function() {
+                        toast.remove();
+                    }, 240);
+                }, 1800);
+            }
+
+            document.addEventListener('click', function(e) {
+                var link = e.target.closest('a.js-add-cart');
+                if (!link) return;
+
+                e.preventDefault();
+
+                if (link.classList.contains('is-loading')) return;
+                link.classList.add('is-loading');
+
+                fetch(link.href, {
+                    method: 'GET',
+                    cache: 'no-store',
+                    credentials: 'same-origin',
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                })
+                    .then(function(res) {
+                        if (!res.ok) throw new Error('request_failed');
+                        return res.text();
+                    })
+                    .then(function() {
+                        showToast('已加入购物车', 'success');
+                    })
+                    .catch(function() {
+                        window.location.href = link.href;
+                    })
+                    .finally(function() {
+                        link.classList.remove('is-loading');
+                    });
+            });
+        })();
+    </script>
 </body>
 </html>

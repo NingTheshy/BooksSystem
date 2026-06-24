@@ -2,67 +2,6 @@
 <html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
 <head th:insert="~{admin/fragments :: head(~{::title})}">
     <title th:text="${book != null} ? '编辑图书' : '新增图书'">图书表单</title>
-    <style>
-        .image-preview {
-            max-width: 150px;
-            max-height: 200px;
-            margin-top: 10px;
-            border: 1px solid #ddd;
-            border-radius: 4px;
-        }
-        .image-tabs {
-            display: flex;
-            gap: 12px;
-            margin-bottom: 16px;
-        }
-        .image-tab {
-            padding: 8px 16px;
-            border: 1px solid #d9d9d9;
-            border-radius: 4px;
-            cursor: pointer;
-            font-size: 14px;
-            background: #fff;
-            transition: all 0.3s;
-        }
-        .image-tab.active {
-            background: #1890ff;
-            color: #fff;
-            border-color: #1890ff;
-        }
-        .image-tab:hover {
-            border-color: #1890ff;
-        }
-        .image-panel {
-            display: none;
-        }
-        .image-panel.active {
-            display: block;
-        }
-        .upload-btn {
-            display: inline-block;
-            padding: 8px 16px;
-            border: 1px dashed #d9d9d9;
-            border-radius: 4px;
-            cursor: pointer;
-            text-align: center;
-            transition: all 0.3s;
-        }
-        .upload-btn:hover {
-            border-color: #1890ff;
-            color: #1890ff;
-        }
-        #uploadInput {
-            display: none;
-        }
-        .image-hint {
-            font-size: 12px;
-            color: #999;
-            margin-top: 4px;
-            padding: 8px;
-            background: #fafafa;
-            border-radius: 4px;
-        }
-    </style>
 </head>
 <body>
     <div th:insert="~{admin/fragments :: header}"></div>
@@ -108,31 +47,28 @@
                 <div class="form-group">
                     <label>封面图片</label>
                     <div class="form-control-wrap">
-                        <div class="image-hint">
-                            <strong>图片来源（二选一）：</strong>
-                            <ul style="margin: 4px 0 0 16px; padding: 0;">
-                                <li><strong>上传图片</strong>：选择本地图片文件上传到服务器</li>
-                                <li><strong>网络图片</strong>：输入网络图片URL地址</li>
-                            </ul>
+                        <div class="image-tabs">
+                            <button type="button" class="image-tab active" data-tab="upload">上传图片</button>
+                            <button type="button" class="image-tab" data-tab="url">网络图片</button>
                         </div>
 
                         <div class="image-panel active" id="panel-upload">
-                            <input type="file" name="file" id="uploadInput" accept="image/*">
+                            <label for="uploadInput" class="upload-btn">选择本地图片文件</label>
+                            <input type="file" name="file" id="uploadInput" accept="image/jpeg,image/png,image/gif,image/webp">
                             <div id="uploadPreview"></div>
-                            <div class="form-hint">支持 jpg、jpeg、png、gif 格式，文件大小不超过 2MB</div>
+                            <div class="form-hint">支持 jpg、jpeg、png、gif、webp 格式，文件大小不超过 2MB</div>
                         </div>
 
                         <div class="image-panel" id="panel-url">
-                            <input type="text" name="imageUrl" class="form-control" 
+                            <input type="text" name="imageUrl" class="form-control"
                                    th:value="${book != null && book.images != null && book.images.startsWith('http') ? book.images : ''}"
-                                   placeholder="请输入图片URL地址">
+                                   placeholder="请输入图片URL地址，如 https://example.com/image.jpg">
                             <div id="urlPreview"></div>
-                            <div class="form-hint">示例：https://example.com/image.jpg</div>
                         </div>
 
                         <div th:if="${book != null && book.images != null}" id="currentPreview">
+                            <p class="form-hint">当前封面：</p>
                             <img th:src="${book.images}" th:alt="当前封面" class="image-preview">
-                            <p class="form-hint">当前封面</p>
                         </div>
                     </div>
                 </div>
@@ -154,18 +90,18 @@
 
     <script>
         document.addEventListener('DOMContentLoaded', function() {
-            const tabs = document.querySelectorAll('.image-tab');
-            const panels = document.querySelectorAll('.image-panel');
-            const uploadInput = document.getElementById('uploadInput');
-            const uploadPreview = document.getElementById('uploadPreview');
-            const urlInput = document.querySelector('input[name="imageUrl"]');
-            const urlPreview = document.getElementById('urlPreview');
-            const imageTypeInput = document.getElementById('imageType');
+            var tabs = document.querySelectorAll('.image-tab');
+            var panels = document.querySelectorAll('.image-panel');
+            var uploadInput = document.getElementById('uploadInput');
+            var uploadPreview = document.getElementById('uploadPreview');
+            var urlInput = document.querySelector('input[name="imageUrl"]');
+            var urlPreview = document.getElementById('urlPreview');
+            var imageTypeInput = document.getElementById('imageType');
 
-            tabs.forEach(tab => {
+            tabs.forEach(function(tab) {
                 tab.addEventListener('click', function() {
-                    tabs.forEach(t => t.classList.remove('active'));
-                    panels.forEach(p => p.classList.remove('active'));
+                    tabs.forEach(function(t) { t.classList.remove('active'); });
+                    panels.forEach(function(p) { p.classList.remove('active'); });
                     this.classList.add('active');
                     document.getElementById('panel-' + this.dataset.tab).classList.add('active');
                     imageTypeInput.value = this.dataset.tab;
@@ -173,9 +109,15 @@
             });
 
             uploadInput.addEventListener('change', function(e) {
-                const file = e.target.files[0];
+                var file = e.target.files[0];
                 if (file) {
-                    const reader = new FileReader();
+                    if (file.size > 2 * 1024 * 1024) {
+                        alert('图片大小不能超过 2MB');
+                        this.value = '';
+                        uploadPreview.innerHTML = '';
+                        return;
+                    }
+                    var reader = new FileReader();
                     reader.onload = function(event) {
                         uploadPreview.innerHTML = '<img src="' + event.target.result + '" class="image-preview">';
                     };
@@ -184,15 +126,15 @@
             });
 
             urlInput.addEventListener('input', function() {
-                const url = this.value;
+                var url = this.value.trim();
                 if (url && (url.startsWith('http://') || url.startsWith('https://'))) {
-                    urlPreview.innerHTML = '<img src="' + url + '" class="image-preview" onError="this.style.display=\'none\'">';
+                    urlPreview.innerHTML = '<img src="' + url + '" class="image-preview" onError="this.style.display=\'none\'" onLoad="this.style.display=\'\'">';
                 } else {
                     urlPreview.innerHTML = '';
                 }
             });
 
-            const currentUrl = urlInput.value;
+            var currentUrl = urlInput.value;
             if (currentUrl && currentUrl.startsWith('http')) {
                 document.querySelector('.image-tab[data-tab="url"]').click();
             }

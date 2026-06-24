@@ -11,6 +11,10 @@ spring:
     prefix: classpath:/templates/
     suffix: .html
     encoding: UTF-8
+  servlet:
+    multipart:
+      max-file-size: 2MB
+      max-request-size: 10MB
 
 mybatis-plus:
   configuration:

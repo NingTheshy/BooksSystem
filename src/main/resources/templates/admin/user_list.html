@@ -44,7 +44,7 @@
                         <td th:text="${entry.user.email}">邮箱</td>
                         <td>
                             <span class="tag tag-blue" th:each="role : ${entry.roles}" th:text="${role}">角色</span>
-                            <span th:if="${#lists.isEmpty(entry.roles)}" style="color: #ccc;">无角色</span>
+                            <span th:if="${#lists.isEmpty(entry.roles)}" class="muted-text">无角色</span>
                         </td>
                         <td>
                             <div class="btn-group">
@@ -54,7 +54,7 @@
                         </td>
                     </tr>
                     <tr th:if="${#lists.isEmpty(userList)}">
-                        <td colspan="4" style="text-align: center; padding: 40px; color: #999;">暂无用户数据</td>
+                        <td colspan="4" class="empty-cell">暂无用户数据</td>
                     </tr>
                 </tbody>
             </table>
