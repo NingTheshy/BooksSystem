@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:insert="~{admin/fragments :: head(~{::title})}">
+    <title th:text="${role != null} ? '编辑角色' : '新增角色'">角色表单</title>
+</head>
+<body>
+    <div th:insert="~{admin/fragments :: header}"></div>
+    <div th:insert="~{admin/fragments :: sidebar('/admin/role/list')}"></div>
+
+    <div class="admin-main">
+        <div class="breadcrumb">
+            <a th:href="@{/admin/index}">首页</a>
+            <span>/</span>
+            <a th:href="@{/admin/role/list}">角色管理</a>
+            <span>/</span>
+            <span th:text="${role != null} ? '编辑角色' : '新增角色'">角色表单</span>
+        </div>
+
+        <div class="content-card">
+            <div class="page-header">
+                <h2 th:text="${role != null} ? '编辑角色' : '新增角色'">角色表单</h2>
+            </div>
+
+            <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+
+            <form class="admin-form" th:action="${role != null} ? @{/admin/role/edit} : @{/admin/role/add}" method="post">
+                <input type="hidden" name="roleId" th:value="${role != null ? role.roleId : ''}">
+                <div class="form-group">
+                    <label>角色名称</label>
+                    <div class="form-control-wrap">
+                        <input type="text" name="roleName" class="form-control"
+                               th:value="${role != null ? role.roleName : ''}"
+                               placeholder="如 ROLE_USER, ROLE_ADMIN" required>
+                        <span class="form-hint">建议使用大写字母，如 ROLE_ADMIN</span>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>角色描述</label>
+                    <div class="form-control-wrap">
+                        <input type="text" name="roleDesc" class="form-control"
+                               th:value="${role != null ? role.roleDesc : ''}"
+                               placeholder="请输入角色描述" required>
+                    </div>
+                </div>
+                <div class="form-group" th:if="${role != null}">
+                    <label>权限分配</label>
+                    <div class="form-control-wrap">
+                        <div class="checkbox-group">
+                            <label th:each="perm : ${allPerms}">
+                                <input type="checkbox" name="permIds" th:value="${perm.permId}"
+                                       th:checked="${rolePerms != null && rolePerms.contains(perm.permCode)}">
+                                <span th:text="${perm.permName + ' [' + perm.permCode + ']'}">权限</span>
+                            </label>
+                        </div>
+                        <span class="form-hint" th:if="${#lists.isEmpty(allPerms)}">暂无可用权限，请先在数据库中配置权限</span>
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">保存</button>
+                    <a th:href="@{/admin/role/list}" class="btn btn-default">返回</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

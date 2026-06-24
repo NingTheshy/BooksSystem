@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:insert="~{admin/fragments :: head(~{::title})}">
+    <title>图书管理 - 后台管理系统</title>
+</head>
+<body>
+    <div th:insert="~{admin/fragments :: header}"></div>
+    <div th:insert="~{admin/fragments :: sidebar('/admin/book/list')}"></div>
+
+    <div class="admin-main">
+        <div class="breadcrumb">
+            <a th:href="@{/admin/index}">首页</a>
+            <span>/</span>
+            <span>图书管理</span>
+        </div>
+
+        <div class="content-card">
+            <div class="page-header">
+                <h2>图书列表</h2>
+                <a th:href="@{/admin/book/add}" class="btn btn-primary">+ 新增图书</a>
+            </div>
+
+            <div th:if="${message}" class="alert alert-success" th:text="${message}"></div>
+            <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+
+            <form class="search-form" th:action="@{/admin/book/list}" method="get">
+                <input type="text" name="keyword" class="form-input" th:value="${keyword}" placeholder="图书名称">
+                <button type="submit" class="btn btn-primary">搜索</button>
+                <a th:href="@{/admin/book/list}" class="btn btn-default">重置</a>
+            </form>
+
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>封面</th>
+                        <th>图书名称</th>
+                        <th>价格</th>
+                        <th>库存</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="book : ${page.records}">
+                        <td th:text="${book.bid}">1</td>
+                        <td>
+                            <img th:src="@{${book.images}}" alt="封面" style="width: 50px; height: 65px; object-fit: cover; border-radius: 3px;">
+                        </td>
+                        <td th:text="${book.bookName}">书名</td>
+                        <td>¥<span th:text="${book.bPrice}">0.00</span></td>
+                        <td th:text="${book.stock}">0</td>
+                        <td>
+                            <div class="btn-group">
+                                <a th:href="@{/admin/book/edit/{bid}(bid=${book.bid})}" class="btn btn-primary btn-sm">编辑</a>
+                                <a th:href="@{/admin/book/delete/{bid}(bid=${book.bid})}" class="btn btn-danger btn-sm" onclick="return confirm('确定要删除该图书吗？')">删除</a>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr th:if="${page.records == null || #lists.isEmpty(page.records)}">
+                        <td colspan="6" style="text-align: center; padding: 40px; color: #999;">暂无图书数据</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="pagination-bar" th:if="${page.pages > 1}">
+                <div class="page-info">
+                    共 <strong th:text="${page.total}">0</strong> 条记录，第 <strong th:text="${page.current}">1</strong> / <strong th:text="${page.pages}">1</strong> 页
+                </div>
+                <div class="page-links">
+                    <a th:href="@{/admin/book/list(pageNum=${page.current - 1}, keyword=${keyword})}"
+                       th:classappend="${!page.hasPrevious()} ? 'disabled'" class="page-link">上一页</a>
+                    <a th:href="@{/admin/book/list(pageNum=${page.current + 1}, keyword=${keyword})}"
+                       th:classappend="${!page.hasNext()} ? 'disabled'" class="page-link">下一页</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

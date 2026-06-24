@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>用户注册 - 电子书城</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <div class="header">
+        <div class="header-content">
+            <a th:href="@{/book/list}" class="logo">
+                <span class="logo-icon">&#x1F4DA;</span>
+                <span>电子</span>书城
+            </a>
+            <div class="nav-links">
+                <a th:href="@{/user/login}">返回登录</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="form-container">
+        <h2>创建账号</h2>
+        <p class="form-subtitle">注册一个新账号开始购书</p>
+
+        <div th:if="${error}" class="alert alert-error">
+            <span>&#x26A0;</span>
+            <span th:text="${error}"></span>
+        </div>
+
+        <form th:action="@{/user/register}" method="post" id="registerForm">
+            <div class="form-group">
+                <label for="username">用户名</label>
+                <input type="text" id="username" name="username"
+                       th:value="${username}"
+                       placeholder="请输入用户名" required autofocus>
+                <span id="usernameMsg" class="form-hint"></span>
+            </div>
+
+            <div class="form-group">
+                <label for="password">密码</label>
+                <input type="password" id="password" name="password"
+                       placeholder="请输入密码" required>
+            </div>
+
+            <div class="form-group">
+                <label for="email">邮箱</label>
+                <input type="email" id="email" name="email"
+                       th:value="${email}"
+                       placeholder="请输入邮箱地址" required>
+            </div>
+
+            <div class="form-group">
+                <button type="submit" class="btn btn-primary btn-block" id="submitBtn">注 册</button>
+            </div>
+
+            <div class="form-footer">
+                <p>已有账号？<a th:href="@{/user/login}">立即登录</a></p>
+            </div>
+        </form>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
+    <script>
+        $(function() {
+            var usernameTimer;
+
+            $('#username').on('input', function() {
+                var username = $(this).val().trim();
+                var $msg = $('#usernameMsg');
+                var $submitBtn = $('#submitBtn');
+
+                clearTimeout(usernameTimer);
+
+                if (username === '') {
+                    $msg.text('').removeClass('hint-error hint-ok');
+                    $submitBtn.prop('disabled', false);
+                    return;
+                }
+
+                usernameTimer = setTimeout(function() {
+                    $.ajax({
+                        url: '/user/checkUsername',
+                        type: 'GET',
+                        data: { username: username },
+                        success: function(res) {
+                            if (res.exists) {
+                                $msg.text('该用户名已被注册')
+                                    .removeClass('hint-ok')
+                                    .addClass('hint-error');
+                                $submitBtn.prop('disabled', true);
+                            } else {
+                                $msg.text('用户名可用')
+                                    .removeClass('hint-error')
+                                    .addClass('hint-ok');
+                                $submitBtn.prop('disabled', false);
+                            }
+                        },
+                        error: function() {
+                            $msg.text('验证失败，请稍后重试')
+                                .removeClass('hint-ok')
+                                .addClass('hint-error');
+                        }
+                    });
+                }, 500);
+            });
+
+            $('#registerForm').on('submit', function(e) {
+                var username = $('#username').val().trim();
+                var password = $('#password').val().trim();
+                var email = $('#email').val().trim();
+
+                if (username === '') {
+                    e.preventDefault();
+                    alert('用户名不能为空');
+                    return;
+                }
+                if (password === '') {
+                    e.preventDefault();
+                    alert('密码不能为空');
+                    return;
+                }
+                if (email === '') {
+                    e.preventDefault();
+                    alert('邮箱不能为空');
+                    return;
+                }
+            });
+        });
+    </script>
+</body>
+</html>

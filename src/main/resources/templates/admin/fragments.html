@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<!-- 管理员端公共碎片 -->
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:replace="${title}">后台管理系统</title>
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+</head>
+
+<!-- 顶部导航栏 -->
+<div th:fragment="header" class="admin-header">
+    <a th:href="@{/admin/index}" class="logo">
+        <span>Book</span>Admin
+    </a>
+    <div class="header-right">
+        <span class="user-info" th:text="${#authentication.name}">管理员</span>
+        <a th:href="@{/book/list}" target="_blank">前台首页</a>
+        <form th:action="@{/user/logout}" method="post" style="display: inline;">
+            <button type="submit" class="logout-btn">退出登录</button>
+        </form>
+    </div>
+</div>
+
+<!-- 左侧菜单栏 -->
+<div th:fragment="sidebar(currentPath)" class="admin-sidebar">
+    <ul class="sidebar-menu">
+        <li class="menu-group">
+            <div class="menu-group-title">系统管理</div>
+        </li>
+        <li class="menu-group">
+            <a th:href="@{/admin/index}" class="menu-item" th:classappend="${currentPath} == '/admin/index' ? 'active'">
+                <span class="menu-icon">&#x25A0;</span>
+                <span>系统首页</span>
+            </a>
+        </li>
+        <li class="menu-group">
+            <div class="menu-group-title">业务管理</div>
+        </li>
+        <li class="menu-group">
+            <a th:href="@{/admin/user/list}" class="menu-item" th:classappend="${#strings.startsWith(currentPath, '/admin/user')} ? 'active'">
+                <span class="menu-icon">&#x25A0;</span>
+                <span>用户管理</span>
+            </a>
+        </li>
+        <li class="menu-group">
+            <a th:href="@{/admin/book/list}" class="menu-item" th:classappend="${#strings.startsWith(currentPath, '/admin/book')} ? 'active'">
+                <span class="menu-icon">&#x25A0;</span>
+                <span>图书管理</span>
+            </a>
+        </li>
+        <li class="menu-group">
+            <a th:href="@{/admin/order/list}" class="menu-item" th:classappend="${#strings.startsWith(currentPath, '/admin/order')} ? 'active'">
+                <span class="menu-icon">&#x25A0;</span>
+                <span>订单管理</span>
+            </a>
+        </li>
+    </ul>
+</div>
+</html>
